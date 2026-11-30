@@ -10,3 +10,6 @@ export type Project = {
 };
 
 export const projectIds = Array.from({ length: 10 }, (_, i) => `p${i + 1}`);
+
+// This account sees every project instead of having one of its own.
+export const ADMIN_ID = 'p10';

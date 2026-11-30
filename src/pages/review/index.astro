@@ -1,6 +1,8 @@
 ---
 import '../../styles/global.css';
 import MusicSection from '../../components/MusicSection.astro';
+import AdminView from '../../components/AdminView.astro';
+import { ADMIN_ID, projectIds } from '../../projects';
 import { COOKIE, MEDIA_COOKIE, idFromCookie, idFromPassword, loadProject, sessionValue } from '../../lib/auth';
 
 export const prerender = false;
@@ -20,7 +22,11 @@ if (Astro.request.method === 'POST') {
 }
 
 const id = idFromCookie(Astro.cookies.get(COOKIE)?.value);
-const project = id ? await loadProject(id) : undefined;
+const isAdmin = id === ADMIN_ID;
+const project = id && !isAdmin ? await loadProject(id) : undefined;
+const entries = isAdmin
+  ? await Promise.all(projectIds.filter((p) => p !== ADMIN_ID).map(async (p) => ({ id: p, project: await loadProject(p) })))
+  : [];
 if (id) {
   // Single use: a refresh finds no login cookie and shows the password form again.
   Astro.cookies.delete(COOKIE, { path: '/' });
@@ -35,14 +41,16 @@ const COVER = 'https://3hsqhvhvojbpy1pz.public.blob.vercel-storage.com/studio/Ge
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex,nofollow" />
-    <title>{project ? `${project.title} — Előnézet` : 'Ügyfél-előnézet'}</title>
+    <title>{isAdmin ? 'Admin' : project ? `${project.title} — Előnézet` : 'Ügyfél-előnézet'}</title>
   </head>
   <body class="min-h-screen bg-[#141414] text-[#F4EFE6] antialiased selection:bg-[#EAA824] selection:text-black">
     <div class="relative h-40 w-full overflow-hidden bg-[#121212] sm:h-56 md:h-72">
       <img src={COVER} alt="" draggable="false" class="h-full w-full object-cover" />
       <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141414] to-transparent"></div>
     </div>
-    {id && !project ? (
+    {isAdmin ? (
+      <AdminView entries={entries} />
+    ) : id && !project ? (
       <main class="mx-auto max-w-sm px-4 py-12">
         <h1 class="text-2xl font-bold">Még nincs kész</h1>
         <p class="mt-2 text-[#F4EFE6]/70">Az Ön projektje még előkészítés alatt áll. Kérjük, nézzen vissza hamarosan.</p>

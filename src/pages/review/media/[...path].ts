@@ -1,13 +1,15 @@
 import type { APIRoute } from 'astro';
 import { MEDIA_COOKIE, idFromCookie, r2Fetch } from '../../../lib/auth';
+import { ADMIN_ID, projectIds } from '../../../projects';
 
 export const prerender = false;
 
 export const GET: APIRoute = async ({ params, request, cookies }) => {
   const id = idFromCookie(cookies.get(MEDIA_COOKIE)?.value);
   const key = params.path ?? '';
-  // Only files inside the logged-in project's own folder (never project.json).
-  if (!id || !key.startsWith(`${id}/`) || key.includes('..') || key.endsWith('project.json')) return new Response('Not found', { status: 404 });
+  // Only files inside the logged-in project's own folder (admin: any project folder), never project.json.
+  const folders = id === ADMIN_ID ? projectIds : id ? [id] : [];
+  if (!folders.some((f) => key.startsWith(`${f}/`)) || key.includes('..') || key.endsWith('project.json')) return new Response('Not found', { status: 404 });
 
   // Only the page's own <video>/<audio>/<img> tags; pasting the link in a tab, "Save as" or a plain downloader is refused.
   // shortcut: a scripted client can fake this header, and browsers older than ~2023 don't send it; upgrade to short-lived tokens if that matters.

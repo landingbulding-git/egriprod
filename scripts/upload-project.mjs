@@ -37,6 +37,7 @@ function plan(folder) {
   const music = files(join(folder, 'music'), ['.mp3', '.wav', '.m4a']);
   const thumbs = files(join(folder, 'thumbnail'), ['.jpg', '.jpeg', '.png', '.webp']);
   if (!/^p\d+$/.test(d.id)) problems.push('details.txt has no valid "Project ID: pN"');
+  if (d.id === 'p10') problems.push('p10 is the admin account, not a client project');
   if (!d.client) problems.push('Client is empty');
   if (!d.title) problems.push('Title is empty');
   if (video.length > 1) problems.push(`more than 1 video (${video.length}); keep one`);

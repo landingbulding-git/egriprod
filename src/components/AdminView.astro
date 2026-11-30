@@ -1,0 +1,43 @@
+---
+import MusicSection from './MusicSection.astro';
+import type { Project } from '../projects';
+
+const { entries } = Astro.props as { entries: { id: string; project?: Project }[] };
+const url = (f: string) => `/review/media/${f}`;
+const name = (f: string) => f.split('/').pop();
+---
+<main class="mx-auto max-w-4xl px-4 pb-16 pt-6">
+  <h1 class="mb-4 text-2xl font-bold">Admin – összes projekt</h1>
+  {entries.map(({ id, project: p }) => p ? (
+    <details class="mb-3 rounded-xl border border-[#3e3b36] bg-[#161616]">
+      <summary class="cursor-pointer p-4 font-semibold">
+        <span class="text-[#EAA824]">{id}</span> · {p.client} — {p.title}
+        <span class="block text-sm font-normal text-[#F4EFE6]/60">
+          {[p.video, ...p.music.map((m) => m.file), ...p.thumbs].filter((f) => f !== null).map(name).join(', ') || 'nincs fájl'}
+        </span>
+      </summary>
+      <div class="border-t border-[#3e3b36] p-4">
+        {p.description && <p class="mb-4 whitespace-pre-line rounded-xl bg-[#222] p-4 text-sm">{p.description}</p>}
+        {p.video && (
+          <figure class="mb-4">
+            <video src={url(p.video)} controls playsinline preload="none" class="aspect-video w-full rounded-xl bg-black"></video>
+            <figcaption class="mt-1 text-sm text-[#F4EFE6]/70">{name(p.video)}</figcaption>
+          </figure>
+        )}
+        <MusicSection music={p.music} class="mb-4" />
+        {p.thumbs.length > 0 && (
+          <div class="grid gap-3 sm:grid-cols-2">
+            {p.thumbs.map((t) => (
+              <figure>
+                <img src={url(t)} alt={name(t)} loading="lazy" class="aspect-video w-full rounded-xl object-cover" />
+                <figcaption class="mt-1 text-sm text-[#F4EFE6]/70">{name(t)}</figcaption>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </details>
+  ) : (
+    <div class="mb-3 rounded-xl border border-[#3e3b36] p-4 text-[#F4EFE6]/50">{id} · nincs feltöltve</div>
+  ))}
+</main>
