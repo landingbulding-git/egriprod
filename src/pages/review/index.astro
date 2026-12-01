@@ -3,7 +3,7 @@ import '../../styles/global.css';
 import MusicSection from '../../components/MusicSection.astro';
 import AdminApp from '../../components/AdminApp.tsx';
 import { ADMIN_ID, projectIds } from '../../projects';
-import { ADMIN_COOKIE, adminValue, COOKIE, MEDIA_COOKIE, idFromCookie, idFromPassword, loadProject, sessionValue } from '../../lib/auth';
+import { ADMIN_COOKIE, adminValue, COOKIE, MEDIA_COOKIE, idFromCookie, idFromPassword, loadProject, sessionValue, clientPasswords } from '../../lib/auth';
 
 export const prerender = false;
 
@@ -24,9 +24,11 @@ if (Astro.request.method === 'POST') {
 const id = idFromCookie(Astro.cookies.get(COOKIE)?.value);
 const isAdmin = id === ADMIN_ID;
 const project = id && !isAdmin ? await loadProject(id) : undefined;
+const passwords = isAdmin ? clientPasswords() : {};
 const entries = isAdmin
-  ? await Promise.all(projectIds.filter((p) => p !== ADMIN_ID).map(async (p) => ({ id: p, project: await loadProject(p) })))
+  ? await Promise.all(projectIds.filter((p) => p !== ADMIN_ID).map(async (p) => ({ id: p, password: passwords[p], project: await loadProject(p) })))
   : [];
+Astro.response.headers.set('cache-control', 'private, no-store');
 if (id) {
   // Single use: a refresh finds no login cookie and shows the password form again.
   Astro.cookies.delete(COOKIE, { path: '/' });

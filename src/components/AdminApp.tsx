@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Film, Image, Music, Plus, Trash2, Upload, Drum } from 'lucide-react';
+import { Copy, Film, Image, Music, Plus, Trash2, Upload, Drum } from 'lucide-react';
 import type { Project } from '../projects';
 
-type Entry = { id: string; project?: Project };
+type Entry = { id: string; password?: string; project?: Project };
 type Kind = 'video' | 'music' | 'beat' | 'thumb';
 
 const media = (key: string) => `/review/media/${key}`;
@@ -36,8 +36,8 @@ type Run = (task: () => Promise<void>, done: string) => void;
 const quiet = 'rounded-md px-2 py-1 text-sm text-[#F4EFE6]/50 hover:bg-white/5 hover:text-[#F4EFE6]';
 const bare = 'w-full rounded-md bg-transparent px-2 py-1 placeholder:text-[#F4EFE6]/25 hover:bg-white/5 focus:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#EAA824]';
 
-function Editor({ id, project, setProject, locked, run, setStatus }: {
-  id: string; project?: Project; setProject: (p?: Project) => void; locked: boolean; run: Run; setStatus: (s: Status) => void;
+function Editor({ id, password, project, setProject, locked, run, setStatus }: {
+  id: string; password?: string; project?: Project; setProject: (p?: Project) => void; locked: boolean; run: Run; setStatus: (s: Status) => void;
 }) {
   const [form, setForm] = useState({
     client: project?.client ?? '', title: project?.title ?? '', description: project?.description ?? '',
@@ -61,6 +61,12 @@ function Editor({ id, project, setProject, locked, run, setStatus }: {
     if (!confirm(`Biztosan törli ezt a fájlt? ${fileName(key)}\nEz nem vonható vissza.`)) return;
     run(async () => setProject((await api({ action: 'delete', id, key })).project), 'Törölve.');
   };
+
+  const copy = () =>
+    navigator.clipboard.writeText(password ?? '').then(
+      () => setStatus({ text: 'Jelszó másolva.' }),
+      () => setStatus({ text: 'A másolás nem sikerült. Jelölje ki a jelszót.', error: true }),
+    );
 
   const clear = () => {
     const typed = prompt(`${id}${project ? ` (${project.client})` : ''}: MINDEN adat és fájl véglegesen törlődik.\nA megerősítéshez írja be: ${id}`);
@@ -123,6 +129,17 @@ function Editor({ id, project, setProject, locked, run, setStatus }: {
         <p className="mb-1 px-2 text-xs text-[#F4EFE6]/40">{id}</p>
         <input aria-label="Cím" placeholder="Névtelen projekt" required className={`${bare} text-3xl font-bold`} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
         <div className="mt-3 border-b border-[#3e3b36] pb-4">
+          <div className="mb-1 grid grid-cols-[6rem_1fr] items-center gap-2 text-sm">
+            <span className="px-2 py-1 text-[#F4EFE6]/50">Jelszó</span>
+            <div className="flex items-center gap-1 px-2">
+              {password ? (
+                <>
+                  <code className="min-w-0 select-all break-all">{password}</code>
+                  <button type="button" onClick={copy} aria-label="Jelszó másolása" title="Másolás" className={quiet}><Copy size={14} /></button>
+                </>
+              ) : <span className="py-1 text-[#F4EFE6]/25">Nincs beállítva</span>}
+            </div>
+          </div>
           <label className="grid grid-cols-[6rem_1fr] items-start gap-2 text-sm">
             <span className="px-2 py-1 text-[#F4EFE6]/50">Ügyfél</span>
             <input required placeholder="Üres" className={bare} value={form.client} onChange={(e) => setForm({ ...form, client: e.target.value })} />
@@ -230,9 +247,9 @@ export default function AdminApp({ entries }: { entries: Entry[] }) {
 
       {/* All editors stay mounted so unsaved text survives switching projects. */}
       <div className="min-w-0">
-        {entries.map(({ id }) => (
+        {entries.map(({ id, password }) => (
           <div key={id} hidden={id !== selected}>
-            <Editor id={id} project={projects[id]} setProject={(p) => setProjects((all) => ({ ...all, [id]: p }))} locked={locked} run={run} setStatus={setStatus} />
+            <Editor id={id} password={password} project={projects[id]} setProject={(p) => setProjects((all) => ({ ...all, [id]: p }))} locked={locked} run={run} setStatus={setStatus} />
           </div>
         ))}
       </div>

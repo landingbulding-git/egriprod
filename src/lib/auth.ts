@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { AwsClient } from 'aws4fetch';
-import { projectIds, type Project } from '../projects';
+import { ADMIN_ID, projectIds, type Project } from '../projects';
 
 export const env = (k: string) => (import.meta.env[k] ?? process.env[k]) as string | undefined;
 export const COOKIE = 'review_session'; // one-shot: consumed by the first page load after login
@@ -29,8 +29,14 @@ export async function loadProject(id: string): Promise<Project | undefined> {
   return r.ok ? ((await r.json()) as Project) : undefined;
 }
 
+const passwordEntries = () => (env('PROJECT_PASSWORDS') ?? '').split(',').map((e) => e.trim().split(/:(.*)/s));
+
+/** For the admin page only. Never includes the admin's own password. */
+export const clientPasswords = (): Record<string, string> =>
+  Object.fromEntries(passwordEntries().filter(([id, pw]) => pw && id !== ADMIN_ID && projectIds.includes(id)));
+
 export function idFromPassword(pw: string): string | undefined {
-  const entries = (env('PROJECT_PASSWORDS') ?? '').split(',').map((e) => e.trim().split(/:(.*)/s));
+  const entries = passwordEntries();
   const hit = entries.find(([, p]) => p && same(p, pw.trim()));
   return hit && projectIds.includes(hit[0]) ? hit[0] : undefined;
 }
