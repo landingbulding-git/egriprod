@@ -55,6 +55,24 @@ export async function remove(key: string) {
   if (!r.ok) console.error(`R2 delete failed for ${key}: ${r.status}`); // project.json no longer lists it; only wastes space
 }
 
+/** Empties a project folder. project.json goes first, so the client never sees a half-deleted project. */
+export async function clearProject(id: string) {
+  const del = async (key: string) => {
+    const r = await r2().fetch(url(key), { method: 'DELETE' });
+    if (!r.ok) throw new Error(`R2 delete failed for ${key}: ${r.status}`);
+  };
+  await del(`${id}/project.json`);
+  // Everything under the folder, including leftovers project.json no longer lists. R2 returns at most 1000 per call.
+  for (let page = 0; page < 20; page++) {
+    const r = await r2().fetch(`${url('')}?list-type=2&prefix=${id}/`);
+    if (!r.ok) throw new Error(`R2 list failed: ${r.status}`);
+    const keys = [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>/g)].map((m) => m[1].replace(/&amp;/g, '&'));
+    if (!keys.length) return;
+    for (const k of keys) await del(k.split('/').map(encodeURIComponent).join('/'));
+  }
+  throw new Error(`R2 folder ${id}/ still has files`);
+}
+
 export const isBeat = (key: string) => key.split('/')[1]?.startsWith('beat') ?? false;
 
 /** Song first, beat second; "Dal – " / "Alap – " labels only while there is a beat (same rule as the upload script). */

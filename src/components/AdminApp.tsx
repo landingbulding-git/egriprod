@@ -37,7 +37,7 @@ const quiet = 'rounded-md px-2 py-1 text-sm text-[#F4EFE6]/50 hover:bg-white/5 h
 const bare = 'w-full rounded-md bg-transparent px-2 py-1 placeholder:text-[#F4EFE6]/25 hover:bg-white/5 focus:bg-white/5 focus:outline-none focus-visible:ring-1 focus-visible:ring-[#EAA824]';
 
 function Editor({ id, project, setProject, locked, run, setStatus }: {
-  id: string; project?: Project; setProject: (p: Project) => void; locked: boolean; run: Run; setStatus: (s: Status) => void;
+  id: string; project?: Project; setProject: (p?: Project) => void; locked: boolean; run: Run; setStatus: (s: Status) => void;
 }) {
   const [form, setForm] = useState({
     client: project?.client ?? '', title: project?.title ?? '', description: project?.description ?? '',
@@ -60,6 +60,17 @@ function Editor({ id, project, setProject, locked, run, setStatus }: {
   const del = (key: string) => {
     if (!confirm(`Biztosan törli ezt a fájlt? ${fileName(key)}\nEz nem vonható vissza.`)) return;
     run(async () => setProject((await api({ action: 'delete', id, key })).project), 'Törölve.');
+  };
+
+  const clear = () => {
+    const typed = prompt(`${id}${project ? ` (${project.client})` : ''}: MINDEN adat és fájl véglegesen törlődik.\nA megerősítéshez írja be: ${id}`);
+    if (typed === null) return;
+    if (typed.trim().toLowerCase() !== id) return setStatus({ text: 'Nem törlődött semmi: a beírt azonosító nem egyezik.', error: true });
+    run(async () => {
+      await api({ action: 'clear', id, confirm: id });
+      setProject(undefined);
+      setForm({ client: '', title: '', description: '' });
+    }, 'A projekt kiürítve.');
   };
 
   // A file chooser styled either as a small "replace" link or as a full-width "add" row.
@@ -149,6 +160,13 @@ function Editor({ id, project, setProject, locked, run, setStatus }: {
           </div>
         )}
         {picker('thumb', 'Képek hozzáadása')}
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-3 border-t border-[#3e3b36] pt-4">
+        <p className="text-xs text-[#F4EFE6]/40">Törli a projekt összes adatát és fájlját. Nem vonható vissza.</p>
+        <button type="button" disabled={locked} onClick={clear} className="flex items-center gap-2 rounded-md border border-[#D63031]/60 px-3 py-1.5 text-sm text-[#D63031] hover:bg-[#D63031]/10 disabled:opacity-40">
+          <Trash2 size={14} />Projekt kiürítése
+        </button>
       </section>
     </div>
   );

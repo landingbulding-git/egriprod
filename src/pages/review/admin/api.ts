@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { ADMIN_COOKIE, isAdminCookie } from '../../../lib/auth';
-import { KINDS, TYPES, exists, isBeat, labelTracks, readProject, remove, uploadUrl, writeProject, type Kind } from '../../../lib/admin';
+import { KINDS, TYPES, clearProject, exists, isBeat, labelTracks, readProject, remove, uploadUrl, writeProject, type Kind } from '../../../lib/admin';
 import { ADMIN_ID, projectIds, type Project } from '../../../projects';
 
 export const prerender = false;
@@ -20,6 +20,13 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 
   try {
+    // Before reading project.json, so a damaged project can still be cleared.
+    if (action === 'clear') {
+      if (body.confirm !== id) return fail('A törlés nincs megerősítve.');
+      await clearProject(id);
+      return reply({ project: null });
+    }
+
     const project = await readProject(id);
 
     if (action === 'save') {
