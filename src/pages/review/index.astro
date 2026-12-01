@@ -47,7 +47,7 @@ const COVER = 'https://3hsqhvhvojbpy1pz.public.blob.vercel-storage.com/studio/Ge
     <title>{isAdmin ? 'Admin' : project ? `${project.title} — Előnézet` : 'Ügyfél-előnézet'}</title>
   </head>
   <body class="min-h-screen bg-[#141414] text-[#F4EFE6] antialiased selection:bg-[#EAA824] selection:text-black">
-    <div class="relative h-40 w-full overflow-hidden bg-[#121212] sm:h-56 md:h-72">
+    <div class:list={['relative w-full overflow-hidden bg-[#121212]', isAdmin ? 'h-28 md:h-36' : 'h-40 sm:h-56 md:h-72']}>
       <img src={COVER} alt="" draggable="false" class="h-full w-full object-cover" />
       <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141414] to-transparent"></div>
     </div>
