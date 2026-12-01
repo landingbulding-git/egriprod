@@ -1,4 +1,4 @@
-// Project IDs only. Each project's content lives in R2 as "<id>/project.json", written by the upload skill.
+// Project IDs only. Each project's content lives in R2 as "<id>/project.json", written by the admin page (or the upload script).
 export type Project = {
   id: string;
   client: string; // on-screen watermark text

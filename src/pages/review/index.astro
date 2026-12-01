@@ -1,9 +1,9 @@
 ---
 import '../../styles/global.css';
 import MusicSection from '../../components/MusicSection.astro';
-import AdminView from '../../components/AdminView.astro';
+import AdminApp from '../../components/AdminApp.tsx';
 import { ADMIN_ID, projectIds } from '../../projects';
-import { COOKIE, MEDIA_COOKIE, idFromCookie, idFromPassword, loadProject, sessionValue } from '../../lib/auth';
+import { ADMIN_COOKIE, adminValue, COOKIE, MEDIA_COOKIE, idFromCookie, idFromPassword, loadProject, sessionValue } from '../../lib/auth';
 
 export const prerender = false;
 
@@ -32,6 +32,9 @@ if (id) {
   Astro.cookies.delete(COOKIE, { path: '/' });
   Astro.cookies.set(MEDIA_COOKIE, sessionValue(id), { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'lax', path: '/review/media' });
 }
+if (isAdmin) {
+  Astro.cookies.set(ADMIN_COOKIE, adminValue(), { httpOnly: true, secure: import.meta.env.PROD, sameSite: 'strict', path: '/review/admin' });
+}
 const url = (f: string) => `/review/media/${f}`;
 const COVER = 'https://3hsqhvhvojbpy1pz.public.blob.vercel-storage.com/studio/Gemini_Generated_Image_t59qndt59qndt59q.webp';
 ---
@@ -49,7 +52,7 @@ const COVER = 'https://3hsqhvhvojbpy1pz.public.blob.vercel-storage.com/studio/Ge
       <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#141414] to-transparent"></div>
     </div>
     {isAdmin ? (
-      <AdminView entries={entries} />
+      <AdminApp client:load entries={entries} />
     ) : id && !project ? (
       <main class="mx-auto max-w-sm px-4 py-12">
         <h1 class="text-2xl font-bold">Még nincs kész</h1>

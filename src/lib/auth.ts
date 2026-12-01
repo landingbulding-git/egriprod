@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { AwsClient } from 'aws4fetch';
 import { projectIds, type Project } from '../projects';
 
-const env = (k: string) => (import.meta.env[k] ?? process.env[k]) as string | undefined;
+export const env = (k: string) => (import.meta.env[k] ?? process.env[k]) as string | undefined;
 export const COOKIE = 'review_session'; // one-shot: consumed by the first page load after login
 export const MEDIA_COOKIE = 'review_media'; // lets that page fetch its own files; useless without the page
 
@@ -14,6 +14,14 @@ export const sessionValue = (id: string) => `${id}.${sign(id)}`;
 export function idFromCookie(value?: string): string | undefined {
   const [id, mac] = (value ?? '').split('.');
   if (id && mac && same(mac, sign(id)) && projectIds.includes(id)) return id;
+}
+
+// Lets an open admin page call the write API. Signed separately from the other cookies and expires after 8 hours.
+export const ADMIN_COOKIE = 'review_admin';
+export const adminValue = (expires = Date.now() + 8 * 3600_000) => `${expires}.${sign(`admin:${expires}`)}`;
+export function isAdminCookie(value?: string) {
+  const [expires, mac] = (value ?? '').split('.');
+  return Boolean(expires && mac && same(mac, sign(`admin:${expires}`)) && Number(expires) > Date.now());
 }
 
 export async function loadProject(id: string): Promise<Project | undefined> {
