@@ -167,7 +167,7 @@ const TIKTOK_TESTIMONIALS: TikTokTestimonial[] = [
   {
     id: 'norina',
     name: 'Norina Diamond',
-    username: '@daviiiid0722',
+    username: '@mr_busta',
     role: 'Énekesnő & TikTok Alkotó',
     quote: 'The way to get started is to quit talking and begin.',
     fullQuote: 'Az EgriProd nélkül még mindig csak az asztalfióknak írnám a szövegeket. Egy profi stúdiócsapat, akik azonnal ráéreztek a stílusomra, és a dalunk 3 nap alatt a TikTok zenei toplistájára ugrott!',
@@ -1297,7 +1297,7 @@ export default function App() {
           {/* Section Header */}
           <div className="mb-10 sm:mb-14">
             <h2 className="font-editorial font-bold text-2xl sm:text-3xl lg:text-[36px] leading-[1.25] text-[#141414] tracking-[-0.02em] text-balance">
-              Ja, mehetsz más stúdiókba meg csinálhatsz AI zenét, de..
+              Kérdeztük a hozzánk járó előadókat, miért hagyták ott a korábbi stúdiókat. Elég kemény sztorik jöttek össze:
             </h2>
           </div>
 
